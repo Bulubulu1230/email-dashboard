@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Mail Dashboard - All Accounts</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            color: #667eea;
+            font-size: 24px;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+        }
+        
+        .controls {
+            background: white;
+            padding: 15px 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .search-box {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .search-box:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+        }
+        
+        .accounts-panel {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            overflow: hidden;
+            max-height: calc(100vh - 200px);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .panel-header {
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .accounts-list {
+            overflow-y: auto;
+            flex: 1;
+        }
+        
+        .account-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .account-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .account-item.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .account-email {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        
+        .account-meta {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .account-item.active .account-meta {
+            color: rgba(255,255,255,0.8);
+        }
+        
+        .inbox-panel {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            overflow: hidden;
+            max-height: calc(100vh - 200px);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .inbox-list {
+            overflow-y: auto;
+            flex: 1;
+        }
+        
+        .email-item {
+            padding: 20px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .email-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .email-item.unread {
+            background: #f0f4ff;
+        }
+        
+        .email-from {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .email-subject {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .email-preview {
+            font-size: 13px;
+            color: #999;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .email-time {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+        
+        .empty-state {
+            padding: 60px 20px;
+            text-align: center;
+            color: #999;
+        }
+        
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        
+        .loading {
+            padding: 40px;
+            text-align: center;
+            color: #667eea;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            background: #667eea;
+            color: white;
+            margin-left: 8px;
+        }
+        
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📧 Cloud Mail Dashboard</h1>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-value" id="totalAccounts">0</div>
+                    <div class="stat-label">Accounts</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="totalEmails">0</div>
+                    <div class="stat-label">Total Emails</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <input type="text" class="search-box" id="searchBox" placeholder="Search accounts...">
+            <button class="btn btn-primary" onclick="refreshData()">🔄 Refresh</button>
+            <button class="btn btn-secondary" onclick="toggleAutoRefresh()">⏱️ Auto-refresh: <span id="autoRefreshStatus">OFF</span></button>
+        </div>
+        
+        <div class="main-content">
+            <div class="accounts-panel">
+                <div class="panel-header">
+                    Email Accounts <span class="badge" id="accountCount">0</span>
+                </div>
+                <div class="accounts-list" id="accountsList">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        Loading accounts...
+                    </div>
+                </div>
+            </div>
+            
+            <div class="inbox-panel">
+                <div class="panel-header" id="inboxHeader">
+                    Select an account to view inbox
+                </div>
+                <div class="inbox-list" id="inboxList">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <div>Select an email account from the left panel</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = 'https://mail.dejavuold.my.id/api';
+        const AUTH_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsInRva2VuIjoiMWUxYTQ3ZDEtYWE1OC00YTVmLWJmYWEtNGNhOGRlODM0Yjc1IiwiaWF0IjoxNzc5NzcwNzUyfQ.LgGngfwV76Ulq6HgvUaGK07XkCQCIOUiVlC-8F-IfvU';
+        
+        let accounts = [];
+        let selectedAccount = null;
+        let autoRefreshInterval = null;
+        let searchTerm = '';
+        
+        const headers = {
+            'authorization': AUTH_TOKEN,
+            'content-type': 'application/json',
+            'accept': 'application/json'
+        };
+        
+        async function fetchAccounts() {
+            try {
+                const response = await fetch(`${API_BASE}/account/list?accountId=0&size=1000`, { headers });
+                const data = await response.json();
+                
+                if (data.code === 200) {
+                    accounts = data.data || [];
+                    renderAccounts();
+                    updateStats();
+                } else {
+                    showError('Failed to load accounts');
+                }
+            } catch (error) {
+                showError('Network error: ' + error.message);
+            }
+        }
+        
+        function renderAccounts() {
+            const filtered = accounts.filter(acc => 
+                acc.email.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+            
+            const html = filtered.map(acc => `
+                <div class="account-item ${selectedAccount?.accountId === acc.accountId ? 'active' : ''}" 
+                     onclick="selectAccount(${acc.accountId})">
+                    <div class="account-email">${acc.email}</div>
+                    <div class="account-meta">Created: ${new Date(acc.createTime).toLocaleDateString()}</div>
+                </div>
+            `).join('');
+            
+            document.getElementById('accountsList').innerHTML = html || '<div class="empty-state">No accounts found</div>';
+            document.getElementById('accountCount').textContent = filtered.length;
+        }
+        
+        async function selectAccount(accountId) {
+            selectedAccount = accounts.find(acc => acc.accountId === accountId);
+            renderAccounts();
+            await loadInbox(accountId);
+        }
+        
+        async function loadInbox(accountId) {
+            const inboxList = document.getElementById('inboxList');
+            const inboxHeader = document.getElementById('inboxHeader');
+            
+            inboxHeader.textContent = `Inbox: ${selectedAccount.email}`;
+            inboxList.innerHTML = '<div class="loading"><div class="spinner"></div>Loading emails...</div>';
+            
+            try {
+                const response = await fetch(
+                    `${API_BASE}/email/list?accountId=${accountId}&allReceive=0&emailId=0&timeSort=0&size=100&type=0`,
+                    { headers }
+                );
+                const data = await response.json();
+                
+                if (data.code === 200) {
+                    const emails = data.data || [];
+                    
+                    if (emails.length === 0) {
+                        inboxList.innerHTML = `
+                            <div class="empty-state">
+                                <div class="empty-state-icon">📭</div>
+                                <div>No emails in this inbox</div>
+                            </div>
+                        `;
+                    } else {
+                        const html = emails.map(email => `
+                            <div class="email-item ${email.isRead ? '' : 'unread'}">
+                                <div class="email-from">${email.fromAddress || 'Unknown'}</div>
+                                <div class="email-subject">${email.subject || '(No subject)'}</div>
+                                <div class="email-preview">${email.textContent || email.htmlContent || ''}</div>
+                                <div class="email-time">${new Date(email.createTime).toLocaleString()}</div>
+                            </div>
+                        `).join('');
+                        
+                        inboxList.innerHTML = html;
+                    }
+                    
+                    updateStats();
+                } else {
+                    inboxList.innerHTML = '<div class="error">Failed to load inbox</div>';
+                }
+            } catch (error) {
+                inboxList.innerHTML = '<div class="error">Network error: ' + error.message + '</div>';
+            }
+        }
+        
+        function updateStats() {
+            document.getElementById('totalAccounts').textContent = accounts.length;
+            // Total emails would need to fetch all inboxes - simplified for now
+            document.getElementById('totalEmails').textContent = '-';
+        }
+        
+        function showError(message) {
+            document.getElementById('accountsList').innerHTML = `<div class="error">${message}</div>`;
+        }
+        
+        function refreshData() {
+            fetchAccounts();
+            if (selectedAccount) {
+                loadInbox(selectedAccount.accountId);
+            }
+        }
+        
+        function toggleAutoRefresh() {
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+                autoRefreshInterval = null;
+                document.getElementById('autoRefreshStatus').textContent = 'OFF';
+            } else {
+                autoRefreshInterval = setInterval(refreshData, 30000); // 30 seconds
+                document.getElementById('autoRefreshStatus').textContent = 'ON';
+            }
+        }
+        
+        document.getElementById('searchBox').addEventListener('input', (e) => {
+            searchTerm = e.target.value;
+            renderAccounts();
+        });
+        
+        // Initial load
+        fetchAccounts();
+    </script>
+</body>
+</html>
